@@ -41,12 +41,12 @@ public class IssueService {
     public void resolveIssue(UUID id, String resolution) {
         updateIssue(id, IssueStatus.COMPLETED, resolution);
         Issue issue = issueRepository.findById(id);
-        agentService.makeAgentAvailable(issue.getAgent());
+        agentService.makeAgentAvailable(issue.getAssignedAgentId());
     }
 
     public void assignAgent(Issue issue, Agent agent) {
         issue.setStatus(IssueStatus.IN_PROGRESS);
-        issue.setAgent(agent);
+        issue.assignAgent(agent.getId());
         issueRepository.save(issue);
         agentService.assignIssue(agent, issue);
     }

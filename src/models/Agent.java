@@ -7,7 +7,7 @@ public class Agent {
     private final String name;
     private final String email;
     private final List<IssueType> issueTypes;
-    private Issue currentIssue;
+    private UUID assignedIssueId;
     private AgentStatus agentStatus;
 
     public Agent(String name, String email, List<IssueType> issueTypes) {
@@ -15,7 +15,7 @@ public class Agent {
         this.name = name;
         this.email = email;
         this.issueTypes = issueTypes;
-        this.currentIssue = null;
+        this.assignedIssueId = null;
         this.agentStatus = AgentStatus.AVALIABLE;
     }
 
@@ -39,12 +39,12 @@ public class Agent {
         return agentStatus;
     }
 
-    public Issue getCurrentIssue() {
-        return currentIssue;
+    public UUID getAssignedIssueId() {
+        return assignedIssueId;
     }
 
-    public void setCurrentIssue(Issue currentIssue) {
-        this.currentIssue = currentIssue;
+    public void assignIssue(UUID assignedIssueId) {
+        this.assignedIssueId = assignedIssueId;
     }
 
     public void setAgentStatus(AgentStatus agentStatus) {

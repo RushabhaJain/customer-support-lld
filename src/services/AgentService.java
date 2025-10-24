@@ -35,17 +35,20 @@ public class AgentService {
         return agentRepository.findByIssueType(issueType);
     }
 
-    public void makeAgentAvailable(Agent agent) {
-        workHistoryRepository.addToHistory(agent.getId(), agent.getCurrentIssue().getId());
+    public void makeAgentAvailable(UUID agentID) {
+        Agent agent = findById(agentID);
+        if (agent.getAssignedIssueId() != null) {
+            workHistoryRepository.addToHistory(agent.getId(), agent.getAssignedIssueId());
+        }
 
         agent.setAgentStatus(AgentStatus.AVALIABLE);
-        agent.setCurrentIssue(null);
+        agent.assignIssue(null);
 
         agentRepository.save(agent);
     }
 
     public void assignIssue(Agent agent, Issue issue) {
-        agent.setCurrentIssue(issue);
+        agent.assignIssue(issue.getId());
         agent.setAgentStatus(AgentStatus.BUSY);
 
         agentRepository.save(agent);

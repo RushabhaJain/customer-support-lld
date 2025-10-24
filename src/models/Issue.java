@@ -11,7 +11,7 @@ public class Issue {
     private IssueStatus status;
     private String resolution;
     private final String email;
-    private Agent agent;
+    private UUID assignedAgentId;
 
     public Issue(String transactionId, IssueType type, String subject, String description, String email) {
         this.id = UUID.randomUUID();
@@ -21,7 +21,7 @@ public class Issue {
         this.email = email;
         this.status = IssueStatus.PENDING;
         this.type = type;
-        this.agent = null;
+        this.assignedAgentId = null;
     }
 
     public UUID getId() {
@@ -64,11 +64,26 @@ public class Issue {
         return description;
     }
 
-    public void setAgent(Agent agent) {
-        this.agent = agent;
+    public void assignAgent(UUID agentId) {
+        assignedAgentId = agentId;
     }
 
-    public Agent getAgent() {
-        return agent;
+    public UUID getAssignedAgentId() {
+        return assignedAgentId;
+    }
+
+    @Override
+    public String toString() {
+        return "Issue{" +
+                "id=" + id +
+                ", transactionId='" + transactionId + '\'' +
+                ", subject='" + subject + '\'' +
+                ", description='" + description + '\'' +
+                ", type=" + type +
+                ", status=" + status +
+                ", resolution='" + resolution + '\'' +
+                ", email='" + email + '\'' +
+                ", assignedAgentId=" + assignedAgentId +
+                '}';
     }
 }

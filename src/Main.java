@@ -34,15 +34,76 @@ public class Main {
             AssignmentService assignmentService = new AssignmentService(agentService, issueService, new AvailableAssignmentStrategy());
             
             System.out.println("✓ Services initialized successfully");
-            
-            // Test Agent Operations
-            testAgentOperations(agentService);
+
+            // Create agents with different specializations
+            Agent agent1 = agentService.addAgent("John Doe", "john@company.com",
+                    Arrays.asList(IssueType.PAYMENT_RELATED, IssueType.GOLD_RELATED));
+            System.out.println("✓ Created agent: " + agent1.getName() + " (ID: " + agent1.getId() + ")");
+
+            Agent agent2 = agentService.addAgent("Jane Smith", "jane@company.com",
+                    Arrays.asList(IssueType.MUTUAL_FUND_RELATED, IssueType.INSURANCE_RELATED));
+            System.out.println("✓ Created agent: " + agent2.getName() + " (ID: " + agent2.getId() + ")");
+
+            Agent agent3 = agentService.addAgent("Bob Wilson", "bob@company.com",
+                    Arrays.asList(IssueType.PAYMENT_RELATED, IssueType.INSURANCE_RELATED));
+            System.out.println("✓ Created agent: " + agent3.getName() + " (ID: " + agent3.getId() + ")");
+
+            // Test finding agents by issue type
+            List<Agent> paymentAgents = agentService.findAgentsByIssueType(IssueType.PAYMENT_RELATED);
+            System.out.println("✓ Found " + paymentAgents.size() + " agents for PAYMENT_RELATED issues");
+
+            List<Agent> mutualFundAgents = agentService.findAgentsByIssueType(IssueType.MUTUAL_FUND_RELATED);
+            System.out.println("✓ Found " + mutualFundAgents.size() + " agents for MUTUAL_FUND_RELATED issues");
+
+
             
             // Test Issue Operations
-            testIssueOperations(issueService);
-            
-            // Test Assignment Flow
-            testAssignmentFlow(agentService, issueService, assignmentService);
+            // Create various issues
+            Issue issue1 = issueService.createIssue("TXN001", IssueType.PAYMENT_RELATED,
+                    "Payment Failed", "user1@example.com", "My payment transaction failed");
+            System.out.println("✓ Created issue: " + issue1.getSubject() + " (ID: " + issue1.getId() + ")");
+
+            Issue issue2 = issueService.createIssue("TXN002", IssueType.GOLD_RELATED,
+                    "Gold Purchase Issue", "user2@example.com", "Cannot purchase gold");
+            System.out.println("✓ Created issue: " + issue2.getSubject() + " (ID: " + issue2.getId() + ")");
+
+            Issue issue3 = issueService.createIssue("TXN003", IssueType.MUTUAL_FUND_RELATED,
+                    "MF Investment Problem", "user3@example.com", "Cannot invest in mutual funds");
+            System.out.println("✓ Created issue: " + issue3.getSubject() + " (ID: " + issue3.getId() + ")");
+
+            Issue issue4 = issueService.createIssue("TXN004", IssueType.INSURANCE_RELATED,
+                    "Insurance Claim", "user4@example.com", "Need help with insurance claim");
+            System.out.println("✓ Created issue: " + issue4.getSubject() + " (ID: " + issue4.getId() + ")");
+
+            // Test issue status updates
+            issueService.updateIssue(issue1.getId(), IssueStatus.IN_PROGRESS, "Working on payment issue");
+            System.out.println("✓ Updated issue status to IN_PROGRESS");
+
+            // Get all issues and agents
+            List<Issue> allIssues = issueService.getIssues(null); // Empty filter to get all
+
+            System.out.println("✓ Found " + allIssues.size() + " issues and " + paymentAgents.size() + " payment agents");
+
+            // Assign issues to agents
+            for (Issue issue : allIssues) {
+                try {
+                    assignmentService.assignIssue(issue);
+                    Agent agent = agentService.findById(issue.getAssignedAgentId());
+                    System.out.println(issue);
+                    System.out.println("✓ Assigned issue '" + issue.getSubject() + "' to agent: " + agent.getName());
+                } catch (AgentNotAvailable e) {
+                    System.out.println("⚠ No available agent for issue: " + issue.getSubject());
+                }
+            }
+
+            // Test resolving an issue
+            Issue issueToResolve = allIssues.get(0);
+            if (issueToResolve.getStatus() != IssueStatus.IN_PROGRESS) {
+                issueService.resolveIssue(issueToResolve.getId(), "Issue resolved successfully");
+                System.out.println("✓ Resolved issue: " + issueToResolve.getSubject());
+                Agent agent = agentService.findById(issueToResolve.getAssignedAgentId());
+                System.out.println("✓ Agent " + agent.getName() + " is now available");
+            }
             
             // Test Filters
             testFilters(issueService);
@@ -53,103 +114,12 @@ public class Main {
             // Test Work History
             testWorkHistory(agentService);
             
-            System.out.println("\n============================================================");
-            System.out.println("✓ All functionality tests completed successfully!");
-            
         } catch (Exception e) {
             System.err.println("❌ Test failed: " + e.getMessage());
             e.printStackTrace();
         }
     }
-    
-    private static void testAgentOperations(AgentService agentService) throws InvalidEmailException {
-        System.out.println("\n2. Testing Agent Operations...");
-        
-        // Create agents with different specializations
-        Agent agent1 = agentService.addAgent("John Doe", "john@company.com", 
-            Arrays.asList(IssueType.PAYMENT_RELATED, IssueType.GOLD_RELATED));
-        System.out.println("✓ Created agent: " + agent1.getName() + " (ID: " + agent1.getId() + ")");
-        
-        Agent agent2 = agentService.addAgent("Jane Smith", "jane@company.com", 
-            Arrays.asList(IssueType.MUTUAL_FUND_RELATED, IssueType.INSURANCE_RELATED));
-        System.out.println("✓ Created agent: " + agent2.getName() + " (ID: " + agent2.getId() + ")");
-        
-        Agent agent3 = agentService.addAgent("Bob Wilson", "bob@company.com", 
-            Arrays.asList(IssueType.PAYMENT_RELATED, IssueType.INSURANCE_RELATED));
-        System.out.println("✓ Created agent: " + agent3.getName() + " (ID: " + agent3.getId() + ")");
-        
-        // Test finding agents by issue type
-        List<Agent> paymentAgents = agentService.findAgentsByIssueType(IssueType.PAYMENT_RELATED);
-        System.out.println("✓ Found " + paymentAgents.size() + " agents for PAYMENT_RELATED issues");
-        
-        List<Agent> mutualFundAgents = agentService.findAgentsByIssueType(IssueType.MUTUAL_FUND_RELATED);
-        System.out.println("✓ Found " + mutualFundAgents.size() + " agents for MUTUAL_FUND_RELATED issues");
-        
-        // Test finding agent by ID
-        Agent foundAgent = agentService.findById(agent1.getId());
-        System.out.println("✓ Found agent by ID: " + foundAgent.getName());
-        
-        System.out.println("✓ Agent operations test completed");
-    }
-    
-    private static void testIssueOperations(IssueService issueService) throws InvalidEmailException {
-        System.out.println("\n3. Testing Issue Operations...");
-        
-        // Create various issues
-        Issue issue1 = issueService.createIssue("TXN001", IssueType.PAYMENT_RELATED, 
-            "Payment Failed", "user1@example.com", "My payment transaction failed");
-        System.out.println("✓ Created issue: " + issue1.getSubject() + " (ID: " + issue1.getId() + ")");
-        
-        Issue issue2 = issueService.createIssue("TXN002", IssueType.GOLD_RELATED, 
-            "Gold Purchase Issue", "user2@example.com", "Cannot purchase gold");
-        System.out.println("✓ Created issue: " + issue2.getSubject() + " (ID: " + issue2.getId() + ")");
-        
-        Issue issue3 = issueService.createIssue("TXN003", IssueType.MUTUAL_FUND_RELATED, 
-            "MF Investment Problem", "user3@example.com", "Cannot invest in mutual funds");
-        System.out.println("✓ Created issue: " + issue3.getSubject() + " (ID: " + issue3.getId() + ")");
-        
-        Issue issue4 = issueService.createIssue("TXN004", IssueType.INSURANCE_RELATED, 
-            "Insurance Claim", "user4@example.com", "Need help with insurance claim");
-        System.out.println("✓ Created issue: " + issue4.getSubject() + " (ID: " + issue4.getId() + ")");
-        
-        // Test issue status updates
-        issueService.updateIssue(issue1.getId(), IssueStatus.IN_PROGRESS, "Working on payment issue");
-        System.out.println("✓ Updated issue status to IN_PROGRESS");
-        
-        System.out.println("✓ Issue operations test completed");
-    }
-    
-    private static void testAssignmentFlow(AgentService agentService, IssueService issueService, AssignmentService assignmentService) throws InvalidEmailException, AgentNotAvailable {
-        System.out.println("\n4. Testing Assignment Flow...");
-        
-        // Get all issues and agents
-        List<Issue> allIssues = issueService.getIssues(null); // Empty filter to get all
-        List<Agent> paymentAgents = agentService.findAgentsByIssueType(IssueType.PAYMENT_RELATED);
-        List<Agent> goldAgents = agentService.findAgentsByIssueType(IssueType.GOLD_RELATED);
-        
-        System.out.println("✓ Found " + allIssues.size() + " issues and " + paymentAgents.size() + " payment agents");
-        
-        // Assign issues to agents
-        for (Issue issue : allIssues) {
-            try {
-                assignmentService.assignIssue(issue);
-                System.out.println("✓ Assigned issue '" + issue.getSubject() + "' to agent: " + issue.getAgent().getName());
-            } catch (AgentNotAvailable e) {
-                System.out.println("⚠ No available agent for issue: " + issue.getSubject());
-            }
-        }
-        
-        // Test resolving an issue
-        Issue issueToResolve = allIssues.get(0);
-        if (issueToResolve.getAgent() != null) {
-            issueService.resolveIssue(issueToResolve.getId(), "Issue resolved successfully");
-            System.out.println("✓ Resolved issue: " + issueToResolve.getSubject());
-            System.out.println("✓ Agent " + issueToResolve.getAgent().getName() + " is now available");
-        }
-        
-        System.out.println("✓ Assignment flow test completed");
-    }
-    
+
     private static void testFilters(IssueService issueService) {
         System.out.println("\n5. Testing Filters...");
         
